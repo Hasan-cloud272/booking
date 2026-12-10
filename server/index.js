@@ -225,7 +225,10 @@ app.post('/api/import', (req, res) => {
 if (process.env.NODE_ENV === 'production') {
   const dist = path.join(__dirname, '../dist')
   app.use(express.static(dist))
-  app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')))
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next()
+    res.sendFile(path.join(dist, 'index.html'))
+  })
 }
 
 app.use((err, req, res, next) => {
@@ -233,6 +236,7 @@ app.use((err, req, res, next) => {
   res.status(400).json({ error: 'Некорректный запрос.' })
 })
 
-app.listen(PORT, '127.0.0.1', () => {
-  console.log('API http://127.0.0.1:' + PORT)
+const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'
+app.listen(PORT, host, () => {
+  console.log('API http://' + host + ':' + PORT)
 })
